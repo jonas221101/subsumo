@@ -79,9 +79,11 @@ cards:
   back: Vor Erhebung der Anfechtungsklage ist grundsätzlich in einem Vorverfahren
     (Widerspruchsverfahren) die Rechtmäßigkeit und Zweckmäßigkeit des Verwaltungsakts
     nachzuprüfen, § 68 Abs. 1 S. 1 VwGO. Entbehrlich ist das Vorverfahren u. a.,
-    wenn ein Gesetz dies bestimmt, wenn der Verwaltungsakt von einer obersten Bundes-
-    oder Landesbehörde erlassen wurde (Ausnahme bei Erstbescheidung, § 68 Abs. 1
-    S. 2 VwGO) oder wenn ein Fall des § 75 VwGO (Untätigkeit der Behörde) vorliegt.
+    wenn ein Gesetz dies bestimmt oder der Verwaltungsakt von einer obersten Bundes-
+    oder Landesbehörde erlassen wurde, es sei denn, ein Gesetz schreibt die
+    Nachprüfung vor (§ 68 Abs. 1 S. 2 Nr. 1 VwGO), oder wenn der Abhilfe- bzw.
+    Widerspruchsbescheid erstmalig eine Beschwer enthält (§ 68 Abs. 1 S. 2 Nr. 2
+    VwGO). Hinzu kommt der Fall des § 75 VwGO (Untätigkeit der Behörde).
   norms:
   - § 68 Abs. 1 VwGO
   - § 75 VwGO
@@ -162,9 +164,8 @@ faelle:
     erwartung: Ja, § 68 Abs. 1 VwGO - G hat form- und fristgerecht Widerspruch eingelegt,
       über den durch Widerspruchsbescheid entschieden wurde.
   - prompt: Ist die Klagefrist des § 74 Abs. 1 VwGO gewahrt?
-    erwartung: Nein - die Monatsfrist ab Zustellung des Widerspruchsbescheids (3.
-      Juni) endet am 3. Juli; eine erst am 2. Juli erhobene Klage wäre aber noch
-      fristgerecht, da der 2. Juli innerhalb der Monatsfrist liegt.
+    erwartung: Ja - die Monatsfrist ab Zustellung des Widerspruchsbescheids (3. Juni)
+      endet am 3. Juli; die Klage vom 2. Juli ist fristgerecht.
   expectation:
     pruefpunkte:
     - id: p1
@@ -307,7 +308,7 @@ lernskript:
       - einen Monat
   - titel: Die Klagefrist - der Fristenlauf im Überblick
     text: >-
-      Die Anfechtungsklage muss innerhalb eines Monats nach Bekanntgabe des
+      Die Anfechtungsklage muss innerhalb eines Monats nach Zustellung des
       Widerspruchsbescheids erhoben werden, § 74 Abs. 1 S. 1 VwGO. Der
       Widerspruchsbescheid wird zugestellt, § 73 Abs. 3 S. 1 VwGO; die Zustellung
       setzt die Frist in Gang. Gab es kein Vorverfahren, läuft die Monatsfrist
