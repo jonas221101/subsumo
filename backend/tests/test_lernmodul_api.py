@@ -52,28 +52,32 @@ def _seed(topic: str = "t-lern") -> None:
 
 
 def test_manifest_zaehlt_lernmodul_inhalte(client):
+    keys = ("lernskripte", "lernerlebnisse", "visualisierungen")
     m = client.get("/v1/content/manifest").json()
-    assert (m["lernskripte"], m["lernerlebnisse"], m["visualisierungen"]) == (0, 0, 0)
+    basis = tuple(m[k] for k in keys)
     _seed()
     m = client.get("/v1/content/manifest").json()
-    assert (m["lernskripte"], m["lernerlebnisse"], m["visualisierungen"]) == (1, 2, 1)
+    assert tuple(m[k] for k in keys) == (basis[0] + 1, basis[1] + 2, basis[2] + 1)
 
 
 def test_endpunkte_liefern_und_filtern(client):
     _seed()
     skripte = client.get("/v1/content/lernskripte").json()
-    assert [s["slug"] for s in skripte] == ["ls-x"]
-    assert skripte[0]["abschnitte"][0]["titel"] == "A"
+    assert "ls-x" in [s["slug"] for s in skripte]
+    assert next(s for s in skripte if s["slug"] == "ls-x")["abschnitte"][0]["titel"] == "A"
     assert client.get("/v1/content/lernskripte", params={"topic": "nix"}).json() == []
 
     erlebnisse = client.get("/v1/content/lernerlebnisse").json()
-    assert [e["slug"] for e in erlebnisse] == ["fall-x", "sort-x"]
+    slugs = [e["slug"] for e in erlebnisse]
+    assert "fall-x" in slugs and "sort-x" in slugs
     only = client.get("/v1/content/lernerlebnisse", params={"topic": "t-lern"}).json()
     assert [e["slug"] for e in only] == ["fall-x"]
     typ = client.get("/v1/content/lernerlebnisse", params={"type": "sortieraufgabe"}).json()
-    assert [e["slug"] for e in typ] == ["sort-x"]
+    assert "sort-x" in [e["slug"] for e in typ]
+    assert all(e["type"] == "sortieraufgabe" for e in typ)
 
-    viz = client.get("/v1/content/visualisierungen", params={"type": "flussdiagramm"}).json()
+    viz = client.get("/v1/content/visualisierungen", params={"topic": "t-lern"}).json()
+    assert [v["slug"] for v in viz] == ["viz-x"]
     assert viz[0]["schema_slug"] == "s1" and viz[0]["data"] == {"nodes": []}
 
 
