@@ -466,6 +466,29 @@ def test_selbstgesetzter_pruefvermerk_ist_fehler(tmp_path):
     assert any("pruefnachweis" in e for e in b.errors)
 
 
+def test_pruefnachweis_freitext_ist_fehler(tmp_path):
+    for i, wert in enumerate(["x", "''", "erledigt, ehrlich", "SUB-"]):
+        d = tmp_path / f"n{i}"
+        d.mkdir()
+        b = _pruefvermerk_bundle(
+            d,
+            "    geprueft_von: content-pruefagent\n    geprueft_am: '2026-11-21'\n"
+            f"    pruefnachweis: {wert!r}\n" if wert != "''" else
+            "    geprueft_von: content-pruefagent\n    geprueft_am: '2026-11-21'\n"
+            "    pruefnachweis: ''\n",
+        )
+        assert any("pruefnachweis" in e for e in b.errors), wert
+
+
+def test_pruefnachweis_pr_url_ok(tmp_path):
+    b = _pruefvermerk_bundle(
+        tmp_path,
+        "    geprueft_von: content-pruefagent\n    geprueft_am: '2026-11-21'\n"
+        "    pruefnachweis: https://github.com/jonas221101/subsumo/pull/121\n",
+    )
+    assert not any("pruefnachweis" in e for e in b.errors)
+
+
 def test_pruefvermerk_mit_nachweis_oder_pipeline_ok(tmp_path):
     b = _pruefvermerk_bundle(
         tmp_path,
@@ -473,8 +496,9 @@ def test_pruefvermerk_mit_nachweis_oder_pipeline_ok(tmp_path):
         "    pruefnachweis: SUB-823\n",
     )
     assert not any("pruefnachweis" in e for e in b.errors)
+    (tmp_path / "x").mkdir()
     b2 = _pruefvermerk_bundle(
-        tmp_path / "x" if (tmp_path / "x").mkdir() is None else tmp_path,
+        tmp_path / "x",
         "    geprueft_von: reviewer-agent-v1\n    geprueft_am: '2026-11-21'\n",
     )
     assert not any("pruefnachweis" in e for e in b2.errors)

@@ -114,7 +114,10 @@ Norm-Explorer-Abgleich (M2) bzw. der menschlichen Stichprobe vorbehalten.
 
 **Prüfvermerk (SUB-841):** `validate_content` lässt `geprueft_von` nur zu,
 wenn der Wert `reviewer-agent-v1` ist (schreibt die Pipeline selbst) oder
-`redaktion.pruefnachweis` (Issue/PR/Kommentar des Prüfberichts) gesetzt ist.
+`redaktion.pruefnachweis` gesetzt ist. Der Nachweis wird nur *formal* geprüft
+(`SUB-<Nr>` oder GitHub-PR-/Issue-URL); ob die Referenz existiert und wirklich
+einen Prüfbericht enthält, verifiziert das Gate nicht — das bleibt Aufgabe der
+menschlichen Stichprobe bzw. eines möglichen CI-Abgleichs mit der Issue-API.
 
 Bis dahin bleibt die menschliche Stichprobe (siehe Einleitung) die einzige
 Instanz, die eine solche inhaltliche Fehlzuordnung überhaupt finden kann —

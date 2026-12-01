@@ -12,6 +12,7 @@ docs/06-recht-compliance.md).
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -48,6 +49,10 @@ VALID_REDAKTION_STATUS = {"ki-freigegeben", "mensch-freigegeben", "in-pruefung"}
 # (pipeline.py, nach tatsaechlichem Reviewer-Lauf). Jeder andere Wert ist ein
 # von Hand gesetzter Vermerk und braucht ``pruefnachweis`` (SUB-841).
 PIPELINE_PRUEFER = "reviewer-agent-v1"
+# Formale Form eines Pruefnachweises: Issue-Kennung (SUB-123) oder GitHub-PR-/Issue-URL.
+PRUEFNACHWEIS_RE = re.compile(
+    r"^(?:SUB-\d+(?:#\S+)?|https://github\.com/[\w.-]+/[\w.-]+/(?:pull|issues)/\d+\S*)$"
+)
 
 # Lernmodul "Neues Thema erlernen" (docs/34-lernmodul-neue-themen.md, 2.4).
 VALID_LERNERLEBNIS_TYPES = {"gefuehrter_fall", "sortieraufgabe", "luecken_check"}
@@ -572,10 +577,13 @@ def _check_pruefvermerk(redaktion: dict, where: str, bundle: ContentBundle) -> N
         bundle.errors.append(f"{where}: 'geprueft_von' und 'geprueft_am' nur gemeinsam setzen")
         return
     nachweis = redaktion.get("pruefnachweis")
-    if von != PIPELINE_PRUEFER and not (isinstance(nachweis, str) and nachweis.strip()):
+    if von != PIPELINE_PRUEFER and not (
+        isinstance(nachweis, str) and PRUEFNACHWEIS_RE.match(nachweis.strip())
+    ):
         bundle.errors.append(
-            f"{where}: 'geprueft_von: {von}' ohne 'pruefnachweis' (Issue/PR/Kommentar "
-            f"des Pruefberichts) - ein selbstgesetzter Pruefvermerk zaehlt nicht"
+            f"{where}: 'geprueft_von: {von}' ohne gueltigen 'pruefnachweis' (SUB-<Nr> oder "
+            f"GitHub-PR/Issue-URL des Pruefberichts) - "
+            f"ein selbstgesetzter Pruefvermerk zaehlt nicht"
         )
 
 
