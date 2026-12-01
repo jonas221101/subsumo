@@ -91,6 +91,36 @@ class SchemaOut(BaseModel):
     stand: str = ""
 
 
+class LernskriptOut(BaseModel):
+    slug: str
+    topic_slug: str
+    title: str
+    abschnitte: list = []
+    sources: list[str] = []
+    stand: str = ""
+
+
+class LernerlebnisOut(BaseModel):
+    slug: str
+    topic_slug: str
+    type: str
+    title: str
+    data: dict = {}
+    sources: list[str] = []
+    stand: str = ""
+
+
+class VisualisierungOut(BaseModel):
+    slug: str
+    topic_slug: str
+    type: str
+    title: str
+    schema_slug: str | None = None
+    data: dict = {}
+    sources: list[str] = []
+    stand: str = ""
+
+
 class CaseSummaryOut(BaseModel):
     slug: str
     topic_slug: str

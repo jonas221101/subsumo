@@ -8,8 +8,16 @@ import json
 from fastapi import APIRouter, Query
 
 from app.api.deps import DbSession
-from app.models import Card, Case, Schema, Topic
-from app.schemas import CardOut, CaseSummaryOut, SchemaOut, TopicOut
+from app.models import Card, Case, Lernerlebnis, Lernskript, Schema, Topic, Visualisierung
+from app.schemas import (
+    CardOut,
+    CaseSummaryOut,
+    LernerlebnisOut,
+    LernskriptOut,
+    SchemaOut,
+    TopicOut,
+    VisualisierungOut,
+)
 
 router = APIRouter(prefix="/content", tags=["content"])
 
@@ -48,6 +56,9 @@ def manifest(db: DbSession) -> dict:
         "cards": len(cards),
         "schemata": db.query(Schema).count(),
         "cases": db.query(Case).count(),
+        "lernskripte": db.query(Lernskript).count(),
+        "lernerlebnisse": db.query(Lernerlebnis).count(),
+        "visualisierungen": db.query(Visualisierung).count(),
         "content_version": _content_version(cards),
     }
 
@@ -97,3 +108,35 @@ def cases(
     if max_difficulty:
         query = query.filter(Case.difficulty <= max_difficulty)
     return query.order_by(Case.difficulty, Case.slug).all()
+
+
+@router.get("/lernskripte", response_model=list[LernskriptOut])
+def lernskripte(db: DbSession, topic: str | None = None) -> list[Lernskript]:
+    query = db.query(Lernskript)
+    if topic:
+        query = query.filter(Lernskript.topic_slug == topic)
+    return query.order_by(Lernskript.slug).all()
+
+
+@router.get("/lernerlebnisse", response_model=list[LernerlebnisOut])
+def lernerlebnisse(
+    db: DbSession, topic: str | None = None, type: str | None = None
+) -> list[Lernerlebnis]:
+    query = db.query(Lernerlebnis)
+    if topic:
+        query = query.filter(Lernerlebnis.topic_slug == topic)
+    if type:
+        query = query.filter(Lernerlebnis.type == type)
+    return query.order_by(Lernerlebnis.slug).all()
+
+
+@router.get("/visualisierungen", response_model=list[VisualisierungOut])
+def visualisierungen(
+    db: DbSession, topic: str | None = None, type: str | None = None
+) -> list[Visualisierung]:
+    query = db.query(Visualisierung)
+    if topic:
+        query = query.filter(Visualisierung.topic_slug == topic)
+    if type:
+        query = query.filter(Visualisierung.type == type)
+    return query.order_by(Visualisierung.slug).all()
