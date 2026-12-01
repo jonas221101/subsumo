@@ -44,6 +44,10 @@ STALE_AFTER_MONTHS = 18
 # siehe docs/08-ki-redaktion.md). Fehlt der Block, gilt ein Inhalt als
 # regulaer redigiert (M0-Bestand vor der KI-Redaktion).
 VALID_REDAKTION_STATUS = {"ki-freigegeben", "mensch-freigegeben", "in-pruefung"}
+# Einziger ``geprueft_von``-Wert, den die Redaktions-Pipeline selbst schreibt
+# (pipeline.py, nach tatsaechlichem Reviewer-Lauf). Jeder andere Wert ist ein
+# von Hand gesetzter Vermerk und braucht ``pruefnachweis`` (SUB-841).
+PIPELINE_PRUEFER = "reviewer-agent-v1"
 
 # Lernmodul "Neues Thema erlernen" (docs/34-lernmodul-neue-themen.md, 2.4).
 VALID_LERNERLEBNIS_TYPES = {"gefuehrter_fall", "sortieraufgabe", "luecken_check"}
@@ -178,6 +182,8 @@ def load_content(content_dir: Path) -> ContentBundle:
                 bundle.warnings.append(
                     f"{rel} topic: Status 'in-pruefung' - noch nicht fuer Nutzer freigegeben"
                 )
+            if isinstance(redaktion, dict):
+                _check_pruefvermerk(redaktion, f"{rel} topic.redaktion", bundle)
         bundle.topics.append(topic)
 
         def register(slug: str, where: str) -> bool:
@@ -548,6 +554,29 @@ def _load_visualisierung(
 # Examensvorbereitung: Bundesland-Profile, Universitaeten, Kurse
 # (docs/32-examensvorbereitung.md, Abschnitt 3)
 # --------------------------------------------------------------------------- #
+
+
+def _check_pruefvermerk(redaktion: dict, where: str, bundle: ContentBundle) -> None:
+    """``geprueft_von``/``geprueft_am`` nur mit nachvollziehbarem Pruefnachweis.
+
+    Die Pipeline schreibt ``reviewer-agent-v1`` selbst. Ein anderer Pruefer
+    (Person oder Agent) muss per ``pruefnachweis`` (Issue-/PR-/Kommentar-
+    Referenz des Pruefberichts) belegen, dass wirklich geprueft wurde; sonst
+    kann ein Agent den Vermerk einfach in die YAML schreiben (SUB-841).
+    """
+    von = redaktion.get("geprueft_von")
+    am = redaktion.get("geprueft_am")
+    if von is None and am is None:
+        return
+    if not von or not am:
+        bundle.errors.append(f"{where}: 'geprueft_von' und 'geprueft_am' nur gemeinsam setzen")
+        return
+    nachweis = redaktion.get("pruefnachweis")
+    if von != PIPELINE_PRUEFER and not (isinstance(nachweis, str) and nachweis.strip()):
+        bundle.errors.append(
+            f"{where}: 'geprueft_von: {von}' ohne 'pruefnachweis' (Issue/PR/Kommentar "
+            f"des Pruefberichts) - ein selbstgesetzter Pruefvermerk zaehlt nicht"
+        )
 
 
 def _check_redaktion(obj: dict, where: str, bundle: ContentBundle) -> None:

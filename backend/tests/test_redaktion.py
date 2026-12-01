@@ -444,3 +444,37 @@ def test_pipeline_reicht_bekannte_slugs_an_beide_agenten_weiter(tmp_path: Path):
 
     assert "zr-bestehendes-thema" in collector_client.calls[0]
     assert "zr-bestehendes-thema" in reviewer_client.calls[0]
+
+
+def _pruefvermerk_bundle(tmp_path, extra: str):
+    from app.services.content import load_content
+
+    d = tmp_path / "zivilrecht"
+    d.mkdir()
+    (d / "t.yaml").write_text(
+        "topic:\n  slug: t-x\n  area: zivilrecht\n  title: T\n  redaktion:\n"
+        f"    status: ki-freigegeben\n{extra}cards: []\n",
+        encoding="utf-8",
+    )
+    return load_content(tmp_path)
+
+
+def test_selbstgesetzter_pruefvermerk_ist_fehler(tmp_path):
+    b = _pruefvermerk_bundle(
+        tmp_path, "    geprueft_von: content-pruefagent\n    geprueft_am: '2026-11-21'\n"
+    )
+    assert any("pruefnachweis" in e for e in b.errors)
+
+
+def test_pruefvermerk_mit_nachweis_oder_pipeline_ok(tmp_path):
+    b = _pruefvermerk_bundle(
+        tmp_path,
+        "    geprueft_von: content-pruefagent\n    geprueft_am: '2026-11-21'\n"
+        "    pruefnachweis: SUB-823\n",
+    )
+    assert not any("pruefnachweis" in e for e in b.errors)
+    b2 = _pruefvermerk_bundle(
+        tmp_path / "x" if (tmp_path / "x").mkdir() is None else tmp_path,
+        "    geprueft_von: reviewer-agent-v1\n    geprueft_am: '2026-11-21'\n",
+    )
+    assert not any("pruefnachweis" in e for e in b2.errors)

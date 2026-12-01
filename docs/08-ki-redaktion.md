@@ -105,6 +105,17 @@ bräuchte es den echten Gesetzestext. Sobald der Norm-Explorer aus
 `docs/03-roadmap.md` (M2, Import von gesetze-im-internet.de) steht, löst ein
 Abgleich gegen den echten Gesetzestext-Index diese Positivliste ab.
 
+**Bekannte Grenze (SUB-841):** Das Gate sieht nur die Zitatform, nicht die
+Zuordnung von Absatz/Satz/Nummer zur Rechtsfolge (Beispiel: § 68 Abs. 1 S. 2
+VwGO, Ausnahmen vom Vorverfahren). Ein automatischer Stichproben-Check ist
+ohne Gesetzestext-Index nicht machbar (die Zuordnung ist semantisch; ein
+LLM-Check wäre wieder ein Bitten statt Erzwingen) und bleibt dem
+Norm-Explorer-Abgleich (M2) bzw. der menschlichen Stichprobe vorbehalten.
+
+**Prüfvermerk (SUB-841):** `validate_content` lässt `geprueft_von` nur zu,
+wenn der Wert `reviewer-agent-v1` ist (schreibt die Pipeline selbst) oder
+`redaktion.pruefnachweis` (Issue/PR/Kommentar des Prüfberichts) gesetzt ist.
+
 Bis dahin bleibt die menschliche Stichprobe (siehe Einleitung) die einzige
 Instanz, die eine solche inhaltliche Fehlzuordnung überhaupt finden kann —
 deshalb ist sie **empfohlen, vor der ersten Nutzung jeden KI-erzeugten
