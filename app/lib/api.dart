@@ -184,12 +184,23 @@ class ApiClient {
     return (data as List).cast<Map<String, dynamic>>();
   }
 
-  /// Lernskripte (docs/34, Abschnitt 2.1), optional je Thema.
-  Future<List<Map<String, dynamic>>> lernskripte({String? topic}) async {
-    final data = await _get('/v1/content/lernskripte', {
-      if (topic != null) 'topic': topic,
-    });
-    return (data as List).cast<Map<String, dynamic>>();
+  /// Lernmodul "Neues Thema erlernen" (docs/34). Nur Pilot-Themen liefern
+  /// Eintraege; fuer alle anderen Themen sind die Listen leer.
+  Future<List<Map<String, dynamic>>> lernskripte({String? topic}) =>
+      _contentList('/v1/content/lernskripte', topic);
+
+  Future<List<Map<String, dynamic>>> lernerlebnisse({String? topic}) =>
+      _contentList('/v1/content/lernerlebnisse', topic);
+
+  Future<List<Map<String, dynamic>>> visualisierungen({String? topic}) =>
+      _contentList('/v1/content/visualisierungen', topic);
+
+  Future<List<Map<String, dynamic>>> _contentList(String path, String? topic) async {
+    final data = await _get(path, {if (topic != null) 'topic': topic});
+    if (data is! List || data.any((item) => item is! Map)) {
+      throw FormatException('Antwort von $path ist ungültig');
+    }
+    return data.map((item) => Map<String, dynamic>.from(item as Map)).toList();
   }
 
   Future<List<Map<String, dynamic>>> cases() async =>
