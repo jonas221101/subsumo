@@ -184,6 +184,14 @@ class ApiClient {
     return (data as List).cast<Map<String, dynamic>>();
   }
 
+  /// Lernskripte (docs/34, Abschnitt 2.1), optional je Thema.
+  Future<List<Map<String, dynamic>>> lernskripte({String? topic}) async {
+    final data = await _get('/v1/content/lernskripte', {
+      if (topic != null) 'topic': topic,
+    });
+    return (data as List).cast<Map<String, dynamic>>();
+  }
+
   Future<List<Map<String, dynamic>>> cases() async =>
       ((await _get('/v1/content/cases')) as List).cast<Map<String, dynamic>>();
 
