@@ -63,6 +63,22 @@ String _newClientId() {
   return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 }
 
+/// Lernmodul-Inhalte (Lernskript, Lernerlebnisse, Visualisierungen) eines Themas.
+class LernModul {
+  const LernModul({
+    required this.lernskripte,
+    required this.lernerlebnisse,
+    required this.visualisierungen,
+  });
+
+  final List<Map<String, dynamic>> lernskripte;
+  final List<Map<String, dynamic>> lernerlebnisse;
+  final List<Map<String, dynamic>> visualisierungen;
+
+  bool get isEmpty =>
+      lernskripte.isEmpty && lernerlebnisse.isEmpty && visualisierungen.isEmpty;
+}
+
 /// Zentraler App-Zustand.
 ///
 /// Bewusst ein einfacher [ChangeNotifier] im M0-Geruest, mit einer duennen
@@ -82,6 +98,7 @@ class AppState extends ChangeNotifier {
   static const _outboxKey = 'subsumo.outbox';
   static const _dueCardsCacheKey = 'subsumo.due_cards_cache';
   static const _contentStateKey = 'subsumo.content_state';
+  static const _lernContentKey = 'subsumo.lern_content';
 
   bool loading = false;
   String? error;
@@ -100,6 +117,21 @@ class AppState extends ChangeNotifier {
   /// Stand ohne seine Karten sichtbar macht.
   Map<String, dynamic>? contentManifest;
   List<Map<String, dynamic>> contentCards = [];
+
+  /// Offline-Cache des Lernmoduls (docs/34): Lernskripte, Lernerlebnisse und
+  /// Visualisierungen. Bewusst getrennt vom Karten-Snapshot - deren
+  /// `content_version` deckt diese Typen nicht ab.
+  List<Map<String, dynamic>> lernskripte = [];
+  List<Map<String, dynamic>> lernerlebnisse = [];
+  List<Map<String, dynamic>> visualisierungen = [];
+
+  /// Lernmodul-Inhalte eines Themas. Alle Listen leer = kein Pilot-Thema,
+  /// dann zeigt die Themenuebersicht keinen "Neu hier?"-Abschnitt.
+  LernModul lernModulFor(String topicSlug) => LernModul(
+        lernskripte: [for (final e in lernskripte) if (e['topic_slug'] == topicSlug) e],
+        lernerlebnisse: [for (final e in lernerlebnisse) if (e['topic_slug'] == topicSlug) e],
+        visualisierungen: [for (final e in visualisierungen) if (e['topic_slug'] == topicSlug) e],
+      );
 
   /// True, solange [dueCards] aus dem lokalen Zwischenspeicher stammt statt
   /// vom Server bestaetigt zu sein - z. B. weil der letzte Ladeversuch offline
@@ -204,6 +236,7 @@ class AppState extends ChangeNotifier {
     await _restoreOutbox(prefs);
     _restoreCachedDueCards(prefs);
     _restoreContentState(prefs);
+    _restoreLernContent(prefs);
 
     final token = prefs.getString(_tokenKey);
     if (token == null) return;
@@ -291,6 +324,53 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  void _restoreLernContent(SharedPreferences prefs) {
+    final raw = prefs.getString(_lernContentKey);
+    if (raw == null) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return;
+      List<Map<String, dynamic>>? read(String key) {
+        final list = decoded[key];
+        if (list is! List || list.any((e) => e is! Map)) return null;
+        return [for (final e in list) Map<String, dynamic>.from(e as Map)];
+      }
+
+      final a = read('lernskripte');
+      final b = read('lernerlebnisse');
+      final c = read('visualisierungen');
+      if (a == null || b == null || c == null) return;
+      lernskripte = a;
+      lernerlebnisse = b;
+      visualisierungen = c;
+    } on FormatException {
+      // Beschaedigter Eintrag gilt als fehlender Cache.
+    }
+  }
+
+  /// Laedt die drei Lernmodul-Listen komplett und speichert sie als ein
+  /// einzelner Wert; bei Fehlern bleibt der alte Cache unveraendert.
+  Future<bool> syncLernContent() async {
+    try {
+      final a = await api.lernskripte();
+      final b = await api.lernerlebnisse();
+      final c = await api.visualisierungen();
+      final prefs = await SharedPreferences.getInstance();
+      final written = await prefs.setString(
+        _lernContentKey,
+        jsonEncode({'lernskripte': a, 'lernerlebnisse': b, 'visualisierungen': c}),
+      );
+      if (!written) return false;
+      lernskripte = a;
+      lernerlebnisse = b;
+      visualisierungen = c;
+      notifyListeners();
+      return true;
+    } on Exception {
+      return false;
+    }
+  }
+
   /// Synchronisiert Karten nur bei einer neuen Manifest-Version.
   ///
   /// Der neue Stand wird zuerst komplett dekodiert und als ein einzelner
@@ -304,6 +384,8 @@ class AppState extends ChangeNotifier {
       if (version is! String || version.isEmpty) {
         throw const FormatException('Content-Version fehlt');
       }
+      // Lernmodul-Inhalte haben keine eigene Version: bei jedem Sync neu laden.
+      await syncLernContent();
       if (contentManifest?['content_version'] == version) return true;
 
       final cards = await api.contentCards(limit: 2000);
