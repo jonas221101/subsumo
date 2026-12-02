@@ -84,14 +84,13 @@ class _GefuehrterFallWidgetState extends State<GefuehrterFallWidget> {
       children.add(Text(knoten['frage'] as String, style: theme.textTheme.titleMedium));
       children.add(const SizedBox(height: Spacing.md));
       for (final o in optionen) {
-        children
-          ..add(Padding(
-            padding: const EdgeInsets.only(bottom: Spacing.sm),
-            child: OutlinedButton(
-              onPressed: _chosen == null ? () => setState(() => _chosen = o) : null,
-              child: Align(alignment: Alignment.centerLeft, child: Text(o['text'] as String)),
-            ),
-          ));
+        children.add(Padding(
+          padding: const EdgeInsets.only(bottom: Spacing.sm),
+          child: OutlinedButton(
+            onPressed: _chosen == null ? () => setState(() => _chosen = o) : null,
+            child: Align(alignment: Alignment.centerLeft, child: Text(o['text'] as String)),
+          ),
+        ));
       }
       final chosen = _chosen;
       if (chosen != null) {
