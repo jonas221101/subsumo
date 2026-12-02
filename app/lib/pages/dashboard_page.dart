@@ -5,6 +5,7 @@ import '../state.dart';
 import '../theme.dart';
 import 'checkout_page.dart';
 import 'screen_status.dart';
+import 'thema_uebersicht_page.dart';
 
 /// Startseite "Heute": was jetzt ansteht (faellige Karten mit Direkteinstieg)
 /// und die Wissenslandkarte (Challenge 3).
@@ -324,7 +325,11 @@ class _TopicRow extends StatelessWidget {
     // genauso "neutral" aus wie eines mit 80 % - siehe docs/11-designsystem.md.
     // Die Relevanz-Punkte sind eine feste Eigenschaft des Themas, kein
     // Lernstand.
-    return Padding(
+    return InkWell(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ThemaUebersichtPage(topic: topic)),
+      ),
+      child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
       child: Row(
         children: [
@@ -353,6 +358,7 @@ class _TopicRow extends StatelessWidget {
           Text('${(mastery * 100).round()} %', style: theme.textTheme.titleMedium),
         ],
       ),
+    ),
     );
   }
 }
