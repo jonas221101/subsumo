@@ -94,12 +94,17 @@ class _GefuehrterFallWidgetState extends State<GefuehrterFallWidget> {
       }
       final chosen = _chosen;
       if (chosen != null) {
+        final feedback = (chosen['feedback'] as String?)?.trim() ?? '';
         children
-          ..add(const SizedBox(height: Spacing.sm))
-          ..add(SubsumoFeedbackBlock(
-            severity: FeedbackSeverity.neutral,
-            message: chosen['feedback'] as String,
-          ))
+          ..addAll(feedback.isEmpty
+              ? const <Widget>[]
+              : <Widget>[
+                  const SizedBox(height: Spacing.sm),
+                  SubsumoFeedbackBlock(
+                    severity: FeedbackSeverity.neutral,
+                    message: feedback,
+                  ),
+                ])
           ..add(const SizedBox(height: Spacing.md))
           ..add(Align(
             alignment: Alignment.centerLeft,
