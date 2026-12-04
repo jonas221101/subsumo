@@ -422,6 +422,11 @@ class AppState extends ChangeNotifier {
           : await api.login(email, password);
       await _persistToken(token);
       user = await api.me();
+    }).then((ok) async {
+      // Lernmodul direkt nach Login laden (nicht blockierend; bei Fehler
+      // bleibt der Cache bestehen).
+      if (ok) unawaited(syncLernContent());
+      return ok;
     });
   }
 
