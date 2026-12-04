@@ -65,16 +65,16 @@ def gueltig() -> dict:
                         "id": "n1",
                         "frage": "?",
                         "optionen": [
-                            {"text": "a", "naechster": "n2"},
-                            {"text": "b", "naechster": "ende_ok"},
+                            {"text": "a", "feedback": "f", "naechster": "n2"},
+                            {"text": "b", "feedback": "f", "naechster": "ende_ok"},
                         ],
                     },
                     {
                         "id": "n2",
                         "frage": "?",
                         "optionen": [
-                            {"text": "a", "naechster": "ende_ok"},
-                            {"text": "b", "naechster": "ende_neu"},
+                            {"text": "a", "feedback": "f", "naechster": "ende_ok"},
+                            {"text": "b", "feedback": "f", "naechster": "ende_neu"},
                         ],
                     },
                 ],
@@ -242,8 +242,8 @@ NEGATIV = [
                 "id": "waise",
                 "frage": "?",
                 "optionen": [
-                    {"text": "a", "naechster": "ende_ok"},
-                    {"text": "b", "naechster": "ende_ok"},
+                    {"text": "a", "feedback": "f", "naechster": "ende_ok"},
+                    {"text": "b", "feedback": "f", "naechster": "ende_ok"},
                 ],
             }
         ),
@@ -256,9 +256,11 @@ NEGATIV = [
         _set(["lernerlebnisse", 0, "ende", "ende_ok", "ergebnis"], "gewonnen"),
         "ergebnis",
     ),
+    ("option_ohne_feedback", _del(FALL_N2 + ["optionen", 0, "feedback"]), "feedback"),
+    ("option_leeres_feedback", _set(FALL_N2 + ["optionen", 0, "feedback"], "  "), "feedback"),
     (
         "knoten_nur_eine_option",
-        _set(FALL_N2 + ["optionen"], [{"text": "a", "naechster": "ende_ok"}]),
+        _set(FALL_N2 + ["optionen"], [{"text": "a", "feedback": "f", "naechster": "ende_ok"}]),
         "optionen",
     ),
 ]

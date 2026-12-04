@@ -405,6 +405,13 @@ def _check_gefuehrter_fall(erlebnis: dict, where: str, errors: list[str]) -> boo
                 opt, ["text", "naechster"], f"{k_where} optionen[{j}]", errors
             ):
                 ok = False
+                continue
+            fb = opt.get("feedback")
+            if not isinstance(fb, str) or not fb.strip():
+                errors.append(
+                    f"{k_where} optionen[{j}]: 'feedback' muss ein nicht-leerer String sein"
+                )
+                ok = False
     if len(set(ids)) != len(ids):
         errors.append(f"{where}: Knoten-IDs sind nicht eindeutig")
         ok = False
